@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe Enhanced</title>
+<style>
+    body {
+        background: #0a0a0a;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100vh;
+        justify-content: center;
+        font-family: Arial;
+    }
+    #board {
+        display: grid;
+        grid-template-columns: repeat(3, 120px);
+        gap: 8px;
+        margin-top: 20px;
+    }
+    .cell {
+        width: 120px;
+        height: 120px;
+        background: #222;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 48px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .cell:hover {
+        background: #333;
+        transform: scale(1.05);
+    }
+    button {
+        background: #00aaff;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:hover {
+        background: #22bbff;
+    }
+</style>
+</head>
+<body>
+
+<div id="menu">
+    <h1>Tic Tac Toe</h1>
+    <button onclick="startGame()">Mulai</button>
+</div>
+
+<div id="board" style="display:none;"></div>
+<button id="restartBtn" style="display:none; margin-top:20px;" onclick="location.reload()">Restart</button>
+
+<script>
+let cells = Array(9).fill(null);
+let turn = "X";
+let playing = false;
+
+function startGame() {
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("board").style.display = "grid";
+    playing = true;
+    render();
+}
+
+function render() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+    cells.forEach((cell, i) => {
+        const div = document.createElement("div");
+        div.className = "cell";
+        div.textContent = cell;
+        div.onclick = () => move(i);
+        board.appendChild(div);
+    });
+}
+
+function move(i) {
+    if (!playing || cells[i]) return;
+    cells[i] = turn;
+
+    if (checkWin(turn)) {
+        alert(turn + " menang!");
+        endGame();
+        return;
+    }
+
+    turn = turn === "X" ? "O" : "X";
+    render();
+}
+
+function checkWin(sym) {
+    const wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6],
+    ];
+    return wins.some(w => w.every(i => cells[i] === sym));
+}
+
+function endGame() {
+    playing = false;
+    document.getElementById("restartBtn").style.display = "block";
+}
+</script>
+
+</body>
+</html>

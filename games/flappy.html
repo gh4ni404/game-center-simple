@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flappy Block Enhanced</title>
+<style>
+    body {
+        background: #0a0a0a;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-family: Arial;
+    }
+    canvas {
+        background: linear-gradient(180deg, #001, #003);
+        border: 3px solid #00ddff;
+        border-radius: 12px;
+        box-shadow: 0 0 20px #00ddff;
+    }
+    #menu, #restartBtn {
+        position: absolute;
+        text-align: center;
+        color: white;
+    }
+    button {
+        background: #00ddff;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 18px;
+    }
+    button:hover {
+        background: #22eeff;
+    }
+</style>
+</head>
+<body>
+
+<div id="menu">
+    <h1>Flappy Block</h1>
+    <button onclick="startGame()">Mulai</button>
+</div>
+
+<div id="restartBtn" style="display:none;">
+    <button onclick="location.reload()">Restart</button>
+</div>
+
+<canvas id="canvas" width="400" height="500"></canvas>
+
+<script>
+const c = document.getElementById("canvas");
+const ctx = c.getContext("2d");
+let running = false;
+
+let bird, pipes, frame;
+
+function init() {
+    bird = { x: 60, y: 200, size: 20, gravity: 0.35, lift: -7, velocity: 0 };
+    pipes = [];
+    frame = 0;
+}
+
+function startGame() {
+    init();
+    document.getElementById("menu").style.display = "none";
+    running = true;
+    draw();
+}
+
+document.addEventListener("keydown", () => {
+    if (running) bird.velocity = bird.lift;
+});
+
+function makePipe() {
+    let top = Math.random() * 200 + 50;
+    let gap = 140;
+    pipes.push({ x: 400, top: top, bottom: top + gap });
+}
+
+function draw() {
+    if (!running) return;
+
+    ctx.clearRect(0, 0, 400, 500);
+
+    // background stars
+    ctx.fillStyle = "white";
+    for (let i = 0; i < 20; i++) {
+        ctx.globalAlpha = Math.random();
+        ctx.fillRect(Math.random() * 400, Math.random() * 500, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+
+    // bird
+    ctx.fillStyle = "#ffff00";
+    ctx.shadowColor = "yellow";
+    ctx.shadowBlur = 15;
+    ctx.fillRect(bird.x, bird.y, bird.size, bird.size);
+    ctx.shadowBlur = 0;
+
+    bird.velocity += bird.gravity;
+    bird.y += bird.velocity;
+
+    if (bird.y <= 0 || bird.y + bird.size >= 500) endGame();
+
+    // pipes
+    if (frame % 110 === 0) makePipe();
+
+    pipes.forEach(p => {
+        p.x -= 2.2;
+        ctx.fillStyle = "#00ff99";
+        ctx.fillRect(p.x, 0, 40, p.top);
+        ctx.fillRect(p.x, p.bottom, 40, 500 - p.bottom);
+
+        if (bird.x < p.x + 40 && bird.x + bird.size > p.x &&
+            (bird.y < p.top || bird.y + bird.size > p.bottom)) {
+            endGame();
+        }
+    });
+
+    frame++;
+    requestAnimationFrame(draw);
+}
+
+function endGame() {
+    running = false;
+    document.getElementById("restartBtn").style.display = "block";
+}
+</script>
+
+</body>
+</html>
